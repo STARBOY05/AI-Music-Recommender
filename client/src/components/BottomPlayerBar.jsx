@@ -1,17 +1,21 @@
 import { PauseIcon, PlayIcon, SkipNextIcon, SkipPreviousIcon, ExpandIcon } from "./Icons.jsx";
+import { getProxiedImageUrl } from "../utils/media.js";
 
 const fallbackCover =
   "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=800&q=80";
 
 function formatDuration(seconds) {
-  const minutes = Math.floor(seconds / 60);
-  const remaining = seconds % 60;
+  const safeSeconds = Number.isFinite(seconds) ? seconds : 0;
+  const minutes = Math.floor(safeSeconds / 60);
+  const remaining = Math.floor(safeSeconds % 60);
   return `${minutes}:${String(remaining).padStart(2, "0")}`;
 }
 
 export function BottomPlayerBar({
   song,
   isPlaying,
+  currentTime,
+  duration,
   canGoNext,
   canGoPrevious,
   onToggle,
@@ -23,11 +27,16 @@ export function BottomPlayerBar({
     return null;
   }
 
+  const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
+  const coverSrc = getProxiedImageUrl(song.coverUrl, fallbackCover);
+
   return (
     <div className="bottom-player">
+      <div className="bottom-player-progress" style={{ width: `${progress}%` }} />
+
       <div className="bottom-player-track">
         <img
-          src={song.coverUrl}
+          src={coverSrc}
           alt={`${song.title} cover`}
           onError={(event) => {
             event.currentTarget.src = fallbackCover;
@@ -51,16 +60,17 @@ export function BottomPlayerBar({
         <button className="icon-control" onClick={onNext} disabled={!canGoNext}>
           <SkipNextIcon />
         </button>
-        {onFullScreen && (
+        {onFullScreen ? (
           <button className="icon-control" onClick={() => onFullScreen(song)} title="Full screen">
             <ExpandIcon />
           </button>
-        )}
+        ) : null}
       </div>
 
       <div className="bottom-player-meta">
-        <span>{song.language}</span>
-        <span>{formatDuration(song.duration)}</span>
+        <span>{formatDuration(currentTime)}</span>
+        <span>/</span>
+        <span>{formatDuration(duration)}</span>
       </div>
     </div>
   );

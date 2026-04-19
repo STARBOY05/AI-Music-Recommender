@@ -7,7 +7,10 @@ dotenv.config();
 
 const port = process.env.PORT || 5000;
 const mongoUri = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/sonique-ai";
-const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+const clientUrl =
+  process.env.CLIENT_URLS ||
+  process.env.CLIENT_URL ||
+  "http://localhost:5173";
 
 await connectDb(mongoUri);
 await ensureSeedData();

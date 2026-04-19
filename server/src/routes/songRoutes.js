@@ -1,5 +1,6 @@
 import express from "express";
 import { asyncHandler } from "../middleware/asyncHandler.js";
+import { protect } from "../middleware/authMiddleware.js";
 import {
   getArtist,
   getSongById,
@@ -10,6 +11,7 @@ import {
 
 const router = express.Router();
 
+router.use(protect);
 router.get("/artists/:id", asyncHandler(getArtist));
 router.get("/search", asyncHandler(searchMusic));
 router.get("/", asyncHandler(getSongs));

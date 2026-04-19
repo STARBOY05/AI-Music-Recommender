@@ -1,12 +1,12 @@
-import { UserPreference } from "../models/UserPreference.js";
 import { getTracksByIds, searchTracks } from "../services/jioSaavnService.js";
+import { ensureUserPreference } from "../services/userPreferenceService.js";
 
-async function getDefaultProfile() {
-  return UserPreference.findOne({ profileId: "default-user" });
+async function getUserProfile(req) {
+  return ensureUserPreference(req.user._id);
 }
 
 export async function getOverview(req, res) {
-  const profile = await getDefaultProfile();
+  const profile = await getUserProfile(req);
   const [songs, recentSongs, playlistSongs, favoriteSongs] = await Promise.all([
     searchTracks(req.query.q),
     getTracksByIds(profile.recentTrackIds),
@@ -30,7 +30,7 @@ export async function getOverview(req, res) {
 
 export async function addRecentSong(req, res) {
   const { songId } = req.body;
-  const profile = await getDefaultProfile();
+  const profile = await getUserProfile(req);
   const recentTrackIds = Array.isArray(profile.recentTrackIds) ? profile.recentTrackIds : [];
 
   if (!songId) {
@@ -49,7 +49,7 @@ export async function addRecentSong(req, res) {
 
 export async function addPlaylistSong(req, res) {
   const { songId } = req.body;
-  const profile = await getDefaultProfile();
+  const profile = await getUserProfile(req);
   const playlistTrackIds = Array.isArray(profile.playlistTrackIds) ? profile.playlistTrackIds : [];
   profile.playlistTrackIds = playlistTrackIds;
 
@@ -67,7 +67,7 @@ export async function addPlaylistSong(req, res) {
 }
 
 export async function removePlaylistSong(req, res) {
-  const profile = await getDefaultProfile();
+  const profile = await getUserProfile(req);
   const songId = req.params.songId;
   const playlistTrackIds = Array.isArray(profile.playlistTrackIds) ? profile.playlistTrackIds : [];
 
@@ -81,7 +81,7 @@ export async function removePlaylistSong(req, res) {
 
 export async function addFavoriteSong(req, res) {
   const { songId } = req.body;
-  const profile = await getDefaultProfile();
+  const profile = await getUserProfile(req);
   const favoriteTrackIds = Array.isArray(profile.favoriteTrackIds) ? profile.favoriteTrackIds : [];
   profile.favoriteTrackIds = favoriteTrackIds;
 
@@ -99,7 +99,7 @@ export async function addFavoriteSong(req, res) {
 }
 
 export async function removeFavoriteSong(req, res) {
-  const profile = await getDefaultProfile();
+  const profile = await getUserProfile(req);
   const songId = req.params.songId;
   const favoriteTrackIds = Array.isArray(profile.favoriteTrackIds) ? profile.favoriteTrackIds : [];
 

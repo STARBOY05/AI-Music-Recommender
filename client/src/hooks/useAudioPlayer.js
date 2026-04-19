@@ -6,13 +6,18 @@ export function useAudioPlayer() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [queue, setQueue] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(-1);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [volume, setVolumeState] = useState(0.7);
 
   useEffect(() => {
     if (!audioRef.current) {
       audioRef.current = new Audio();
+      audioRef.current.volume = 0.7;
     }
 
     const audio = audioRef.current;
+
     const onEnded = () => {
       setIsPlaying(false);
       setCurrentIndex((index) => {
@@ -24,6 +29,7 @@ export function useAudioPlayer() {
             audio.src = nextSong.audioUrl;
             audio.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
             setCurrentSong(nextSong);
+            setCurrentTime(0);
             return nextIndex;
           }
         }
@@ -31,11 +37,24 @@ export function useAudioPlayer() {
         return index;
       });
     };
+
+    const onTimeUpdate = () => setCurrentTime(audio.currentTime || 0);
+    const onLoadedMetadata = () => setDuration(audio.duration || 0);
+    const onVolumeChange = () => setVolumeState(audio.volume);
+
     audio.addEventListener("ended", onEnded);
+    audio.addEventListener("timeupdate", onTimeUpdate);
+    audio.addEventListener("loadedmetadata", onLoadedMetadata);
+    audio.addEventListener("durationchange", onLoadedMetadata);
+    audio.addEventListener("volumechange", onVolumeChange);
 
     return () => {
       audio.pause();
       audio.removeEventListener("ended", onEnded);
+      audio.removeEventListener("timeupdate", onTimeUpdate);
+      audio.removeEventListener("loadedmetadata", onLoadedMetadata);
+      audio.removeEventListener("durationchange", onLoadedMetadata);
+      audio.removeEventListener("volumechange", onVolumeChange);
     };
   }, [queue]);
 
@@ -53,6 +72,7 @@ export function useAudioPlayer() {
     if (currentSong?._id !== song._id) {
       audioRef.current.src = song.audioUrl;
       setCurrentSong(song);
+      setCurrentTime(0);
     }
 
     await audioRef.current.play();
@@ -69,6 +89,10 @@ export function useAudioPlayer() {
   }
 
   function toggleSong(song) {
+    if (!song) {
+      return;
+    }
+
     if (isPlaying && currentSong?._id === song._id) {
       pauseSong();
     } else {
@@ -89,6 +113,7 @@ export function useAudioPlayer() {
     audioRef.current.src = song.audioUrl;
     setCurrentSong(song);
     setCurrentIndex(nextIndex);
+    setCurrentTime(0);
     await audioRef.current.play();
     setIsPlaying(true);
   }
@@ -109,42 +134,33 @@ export function useAudioPlayer() {
     if (!audioRef.current) {
       return;
     }
+
     audioRef.current.currentTime = time;
+    setCurrentTime(time);
   }
 
-  function setVolume(volume) {
+  function setVolume(volumeLevel) {
     if (!audioRef.current) {
       return;
     }
-    audioRef.current.volume = volume;
-  }
 
-  function getCurrentTime() {
-    if (!audioRef.current) {
-      return 0;
-    }
-    return audioRef.current.currentTime;
-  }
-
-  function getDuration() {
-    if (!audioRef.current) {
-      return 0;
-    }
-    return audioRef.current.duration;
+    audioRef.current.volume = volumeLevel;
+    setVolumeState(volumeLevel);
   }
 
   return {
     currentSong,
     currentIndex,
+    currentTime,
+    duration,
     isPlaying,
     queue,
+    volume,
     playNext,
     playPrevious,
     playWithQueue,
     toggleSong,
     seekTo,
-    setVolume,
-    getCurrentTime,
-    getDuration
+    setVolume
   };
 }

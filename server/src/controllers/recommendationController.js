@@ -1,10 +1,10 @@
-import { UserPreference } from "../models/UserPreference.js";
 import {
   getTracksByIds,
   getTrendingTracks,
   searchTracks
 } from "../services/jioSaavnService.js";
 import { recommendSongs } from "../services/recommendationService.js";
+import { ensureUserPreference } from "../services/userPreferenceService.js";
 
 const moodSeedTerms = {
   focus: ["soft songs", "bollywood focus", "lofi hindi"],
@@ -22,9 +22,7 @@ function uniqueStrings(values = []) {
 }
 
 export async function getRecommendations(req, res) {
-  const profile =
-    (await UserPreference.findOne({ profileId: "default-user" })) ||
-    (await UserPreference.create({ profileId: "default-user" }));
+  const profile = await ensureUserPreference(req.user._id);
 
   const {
     favoriteGenres = profile.favoriteGenres,

@@ -1,5 +1,6 @@
 import express from "express";
 import { asyncHandler } from "../middleware/asyncHandler.js";
+import { protect } from "../middleware/authMiddleware.js";
 import {
   addFavoriteSong,
   addPlaylistSong,
@@ -11,6 +12,7 @@ import {
 
 const router = express.Router();
 
+router.use(protect);
 router.get("/overview", asyncHandler(getOverview));
 router.post("/recent", asyncHandler(addRecentSong));
 router.post("/playlist", asyncHandler(addPlaylistSong));

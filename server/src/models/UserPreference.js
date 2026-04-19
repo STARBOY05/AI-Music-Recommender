@@ -2,7 +2,13 @@ import mongoose from "mongoose";
 
 const userPreferenceSchema = new mongoose.Schema(
   {
-    profileId: { type: String, required: true, unique: true, default: "default-user" },
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      unique: true,
+      sparse: true
+    },
     favoriteGenres: [{ type: String }],
     currentMood: { type: String, default: "focus" },
     energyTarget: { type: Number, min: 0, max: 100, default: 60 },

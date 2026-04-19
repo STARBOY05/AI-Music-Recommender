@@ -1,5 +1,13 @@
 import { useState, useEffect, useRef } from "react";
-import { PauseIcon, PlayIcon, SkipNextIcon, SkipPreviousIcon, XIcon } from "./Icons.jsx";
+import {
+  LyricsIcon,
+  PauseIcon,
+  PlayIcon,
+  SkipNextIcon,
+  SkipPreviousIcon,
+  XIcon,
+} from "./Icons.jsx";
+import { getProxiedImageUrl } from "../utils/media.js";
 
 const fallbackCover =
   "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=800&q=80";
@@ -18,9 +26,10 @@ export function FullScreenPlayer({
   onClose,
   lyrics = []
 }) {
-  const [showLyrics, setShowLyrics] = useState(true);
+  const [showLyrics, setShowLyrics] = useState(false);
   const progressRef = useRef(null);
   const volumeRef = useRef(null);
+  const lyricsContainerRef = useRef(null);
 
   // Format time as MM:SS
   const formatTime = (seconds) => {
@@ -64,6 +73,44 @@ export function FullScreenPlayer({
   };
 
   const currentLyricIndex = getCurrentLyricIndex();
+  const coverSrc = getProxiedImageUrl(song?.coverUrl, fallbackCover);
+
+  useEffect(() => {
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+    };
+  }, []);
+
+  useEffect(() => {
+    const updateLyricsVisibility = () => {
+      setShowLyrics(window.innerWidth >= 900);
+    };
+
+    updateLyricsVisibility();
+    window.addEventListener("resize", updateLyricsVisibility);
+
+    return () => window.removeEventListener("resize", updateLyricsVisibility);
+  }, []);
+
+  // Auto-scroll lyrics
+  useEffect(() => {
+    if (currentLyricIndex !== -1 && lyricsContainerRef.current) {
+      const activeLine = lyricsContainerRef.current.querySelector('.lyric-line-active');
+      if (activeLine) {
+        activeLine.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        });
+      }
+    }
+  }, [currentLyricIndex]);
 
   if (!song) return null;
 
@@ -72,11 +119,11 @@ export function FullScreenPlayer({
       <div
         className="fullscreen-player-bg"
         style={{
-          backgroundImage: `url(${song.coverUrl || fallbackCover})`
+          backgroundImage: `url(${coverSrc})`
         }}
-      />
+      />      
 
-      <div className="fullscreen-player-content">
+      <div className={`fullscreen-player-content ${showLyrics && lyrics.length > 0 ? 'lyrics-visible' : ''}`}>
         {/* Header with close button */}
         <header className="fullscreen-player-header">
           <button className="fullscreen-close-btn" onClick={onClose} aria-label="Close full screen">
@@ -89,7 +136,7 @@ export function FullScreenPlayer({
           {/* Album art */}
           <div className="fullscreen-album-art">
             <img
-              src={song.coverUrl}
+              src={coverSrc}
               alt={`${song.title} album art`}
               onError={(event) => {
                 event.currentTarget.src = fallbackCover;
@@ -151,6 +198,14 @@ export function FullScreenPlayer({
             >
               <SkipNextIcon />
             </button>
+
+            <button
+              className="fullscreen-control-btn fullscreen-control-secondary"
+              onClick={() => setShowLyrics(!showLyrics)}
+              aria-label={showLyrics ? "Hide lyrics" : "Show lyrics"}
+            >
+              <LyricsIcon active={showLyrics} />
+            </button>
           </div>
 
           {/* Volume control */}
@@ -162,52 +217,32 @@ export function FullScreenPlayer({
               onTouchStart={handleVolumeInteraction}
               onTouchMove={handleVolumeInteraction}
             >
-              <div
-                className="fullscreen-volume-fill"
-                style={{ width: `${volume * 100}%` }}
-              />
+              <div className="fullscreen-volume-fill" style={{ width: `${volume * 100}%` }} />
             </div>
+            <span className="fullscreen-volume-value">
+              {Math.round(volume * 100)}
+            </span>
           </div>
         </main>
 
         {/* Lyrics section */}
-        {lyrics.length > 0 && (
+        {showLyrics && (
           <aside className="fullscreen-lyrics">
-            <div className="lyrics-content">
-              {lyrics.map((lyric, index) => (
-                <p
-                  key={index}
-                  className={`lyric-line ${
-                    index === currentLyricIndex ? "lyric-line-active" : ""
-                  } ${index === currentLyricIndex - 1 ? "lyric-line-prev" : ""} ${
-                    index === currentLyricIndex + 1 ? "lyric-line-next" : ""
-                  }`}
-                >
-                  {lyric.text}
+            <div className="lyrics-content" ref={lyricsContainerRef}>
+              {lyrics.length > 0 ? (
+                lyrics.map((lyric, index) => (
+                  <p key={index} className={`lyric-line ${index === currentLyricIndex ? "lyric-line-active" : ""} ${index === currentLyricIndex - 1 ? "lyric-line-prev" : ""} ${index === currentLyricIndex + 1 ? "lyric-line-next" : ""}`}>
+                    {lyric.text}
+                  </p>
+                ))
+              ) : (
+                <p className="lyric-line lyric-line-empty">
+                  No lyrics available for this song
                 </p>
-              ))}
+              )}
             </div>
           </aside>
         )}
-
-        {/* No lyrics message */}
-        {lyrics.length === 0 && showLyrics && (
-          <aside className="fullscreen-lyrics">
-            <div className="lyrics-content">
-              <p className="lyric-line" style={{ opacity: 0.7, fontStyle: 'italic' }}>
-                No lyrics available for this song
-              </p>
-            </div>
-          </aside>
-        )}
-
-        {/* Toggle lyrics button */}
-        <button
-          className="lyrics-toggle-btn"
-          onClick={() => setShowLyrics(!showLyrics)}
-        >
-          {showLyrics ? "Hide Lyrics" : "Show Lyrics"}
-        </button>
       </div>
     </div>
   );

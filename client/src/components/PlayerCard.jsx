@@ -1,4 +1,5 @@
 import { ExpandIcon, PlayIcon, PauseIcon, SkipNextIcon, SkipPreviousIcon } from "./Icons.jsx";
+import { getProxiedImageUrl } from "../utils/media.js";
 
 const fallbackCover =
   "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=800&q=80";
@@ -29,10 +30,12 @@ export function PlayerCard({
     );
   }
 
+  const coverSrc = getProxiedImageUrl(song.coverUrl, fallbackCover);
+
   return (
     <section className="glass-panel player-card">
       <img
-        src={song.coverUrl}
+        src={coverSrc}
         alt={`${song.title} cover`}
         onError={(event) => {
           event.currentTarget.src = fallbackCover;

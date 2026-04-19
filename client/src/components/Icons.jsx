@@ -74,3 +74,12 @@ export function ExpandIcon() {
     </svg>
   );
 }
+
+export function LyricsIcon({ active = false }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="icon-svg">
+      <path d="M15 6.5H3M13 11.5H3M9 16.5H3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="m17 9.5 4 2.5-4 2.5V9.5Z" stroke="currentColor" strokeWidth="1.8" fill={active ? 'currentColor' : 'none'} strokeLinejoin="round" />
+    </svg>
+  );
+}

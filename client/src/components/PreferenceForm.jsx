@@ -66,15 +66,17 @@ export function PreferenceForm({ initialPreferences, onSubmit, loading }) {
 
       <label>
         Energy target
-        <input
-          type="range"
-          min="10"
-          max="100"
-          step="1"
-          value={energyTarget}
-          onChange={(event) => setEnergyTarget(event.target.value)}
-        />
-        <span className="range-value">{energyTarget}</span>
+        <div className="energy-row">
+          <input
+            type="range"
+            min="10"
+            max="100"
+            step="1"
+            value={energyTarget}
+            onChange={(event) => setEnergyTarget(event.target.value)}
+          />
+          <span className="range-value">{energyTarget}</span>
+        </div>
       </label>
 
       <div>

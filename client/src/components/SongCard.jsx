@@ -1,4 +1,5 @@
 import { BookmarkIcon, HeartIcon, PauseIcon, PlayIcon } from "./Icons.jsx";
+import { getProxiedImageUrl } from "../utils/media.js";
 
 const fallbackCover =
   "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=800&q=80";
@@ -20,10 +21,12 @@ export function SongCard({
   isInPlaylist = false,
   isFavorited = false
 }) {
+  const coverSrc = getProxiedImageUrl(song.coverUrl, fallbackCover);
+
   return (
     <article className={`song-card ${active ? "song-card-active" : ""}`}>
       <img
-        src={song.coverUrl}
+        src={coverSrc}
         alt={`${song.title} artwork`}
         onError={(event) => {
           event.currentTarget.src = fallbackCover;

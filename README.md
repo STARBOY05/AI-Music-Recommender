@@ -11,6 +11,7 @@ Sonique AI is a full-stack MERN music player and recommendation app built for ev
 
 ## Features
 
+- Register and login with MongoDB-backed authentication
 - Browse live tracks from JioSaavn
 - Search tracks by title, artist, mood, or genre
 - Stream real track audio in the browser
@@ -42,7 +43,7 @@ npm run dev
 
 ## Next ideas
 
-- Spotify-style authentication
 - OpenAI natural-language recommendations
-- user auth
 - listening analytics
+- JWT multi-device sessions
+- custom domains and analytics
